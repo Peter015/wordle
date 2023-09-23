@@ -21,7 +21,21 @@ def check_word(secret, guess):
   or "Grey" where the color corrisponds with the associated index of
   guess.
   """
-  pass
+  result = []
+  secret = list(secret)
+  guess  = list(guess)
+
+  for s, g in zip(secret, guess):
+    if s == g:
+      result.append("green")
+      secret[secret.index(g)] = "0"
+    elif g in secret:
+      result.append("yellow")
+      secret[secret.index(g)] = "0"
+    else:
+      result.append("grey")
+      
+  return result
 
 def known_word(clues):
   """
@@ -59,15 +73,12 @@ def yes_letters(clues):
   """
   pass
 
-def game():
+def game(secret):
   """
-  Implements the wordle game. Does not accept arguments or return
-  anything.
+  Implements the wordle game. Accepts the secret string and returns
+  nothing.
   """
-  pass
-
-def main():
   pass
 
 if __name__ == "__main__":
-  main()
+  game()
