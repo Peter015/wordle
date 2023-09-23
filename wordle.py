@@ -1,14 +1,6 @@
 import words
 import random
 
-def get_secret():
-  """
-  Gets a random word from the words list.
-
-  Takes no inputs. Returns a string.
-  """
-  return words.words[random.randrange(len(words.words))]
-
 def check_word(secret, guess):
   """
   Checks a word that is inputed as a guess and generates the clue.
@@ -21,17 +13,20 @@ def check_word(secret, guess):
   or "Grey" where the color corrisponds with the associated index of
   guess.
   """
+  if not guess in words.words:
+    return -1
+  
   result = []
   secret = list(secret)
   guess  = list(guess)
 
-  for s, g in zip(secret, guess):
-    if s == g:
+  for secret_letter, guess_letter in zip(secret, guess):
+    if secret_letter == guess_letter:
       result.append("green")
-      secret[secret.index(g)] = "0"
-    elif g in secret:
+      secret[secret.index(guess_letter)] = "0"
+    elif guess_letter in secret:
       result.append("yellow")
-      secret[secret.index(g)] = "0"
+      secret[secret.index(guess_letter)] = "0"
     else:
       result.append("grey")
       
@@ -74,11 +69,17 @@ def yes_letters(clues):
   pass
 
 def game(secret):
-  """
-  Implements the wordle game. Accepts the secret string and returns
-  nothing.
-  """
-  pass
+  guess = input("Enter a guess:\n")
+  while check_word(secret, guess) != [ "green", "green", "green", "green", "green" ]:
+    guess = input("Enter a guess:\n")
+    check_word(secret, guess)
 
+def main():
+  """
+  Main function
+  """
+  secret = words.words[random.randrange(len(words.words))]
+  game(secret)
+  
 if __name__ == "__main__":
-  game()
+  main()
