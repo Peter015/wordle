@@ -1,6 +1,7 @@
 import words
 import random
 
+# CORRECT
 def check_word(secret, guess):
   """
   Checks a word that is inputed as a guess and generates the clue.
@@ -9,7 +10,7 @@ def check_word(secret, guess):
 
   Guess is a string representation of the user's guess.
 
-  Returns a list of length five containing strings "Green", "Yellow"
+  Returns a list of length five 3containing strings "Green", "Yellow"
   or "Grey" where the color corrisponds with the associated index of
   guess.
   """
@@ -36,6 +37,7 @@ def check_word(secret, guess):
   return result
 
 
+# CORRECT
 def known_word(clues):
   """
   Outputs the known position of each letter. For example, __ING where
@@ -48,16 +50,17 @@ def known_word(clues):
   Returns the known position of each letter.
   """
   letters = list("_____")
+
+  if len(clues) == 0:
+    return "".join(letters)
   
   for word, colors in clues:
-    print(word)
     for color in colors:
-      print(color)
       if color == "green":
         letters[colors.index(color)] = word[colors.index(color)]
         colors[colors.index(color)] = "0"
         
-  print("".join(letters))
+  return "".join(letters)
   
 
 def no_letters(clues):
@@ -68,10 +71,19 @@ def no_letters(clues):
   in a situation it would normally show as grey.
   
   Accepts a list of tuples that represents the hints that were given
-  to the guesser previously. Returns a list of letters we know are not
-  in the word.
+  to the guesser previously. Returns a string of letters we know are
+  not in the word, in alphabetical order.
   """
-  pass
+  letters_not_in_list = []
+
+  for word, colors in clues:
+    for color in colors:
+      if color == "grey":
+        letters_not_in_list.append(word.index(color))
+        word[word.index(color)] = "0"
+
+  return string(set(letters_not_in_list.sort()))
+
 
 def yes_letters(clues):
   """
@@ -79,9 +91,20 @@ def yes_letters(clues):
   in the list.
 
   Accepts a list of tuples that represents the hints that were given.
-  Returns a list of letters that are in the word
+  Returns a string of letters that are in the word, in alphabetical
+  order.
   """
-  pass
+  letters_in_list = []
+
+  for word, colors in clues:
+    for color in colors:
+      if color == "green":
+        letters_not_in_list.append(letters_in_list[word.index(color)])
+        word[word.index(color)]
+        
+
+  return string(set(letters_in_list.sort()))
+
 
 def game(secret):
   """
@@ -89,21 +112,27 @@ def game(secret):
   an int for error handling purposes
   """
   clues = []
+
+  print("Known Word: _____")
   
   guess = input("Enter a guess:\n")
-  while check_word(secret, guess) != [ "green", "green", "green", "green", "green" ]:
-    if check_word == -2:
-      clues.append((guess, check_word(secret, guess)))
+
+  result = check_word(secret, guess)
+  
+  while result != [ "green", "green", "green", "green", "green" ]:
+    print("Known Word: " + known_word(clues))
+    if result == -2:
+      clues.append((guess, result))
+      print(result)
       guess = input("Please insert a valid input!\n")
-      check_word(secret, guess)
-    elif check_word == -1:
-      clues.append((guess, check_word(secret, guess)))
+    elif result == -1:
+      clues.append((guess, result))
+      print(result)
       guess = input("Please make sure your word is 5 letters long!\n")
-      check_word(secret, guess)
     else:
-      clues.append((guess, check_word(secret, guess)))
+      clues.append((guess, result))
+      print(result)
       guess = input("Incorrect! Enter another guess:\n")
-      check_word(secret, guess)
       
 def main():
   """
