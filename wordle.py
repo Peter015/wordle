@@ -1,7 +1,6 @@
 import words
 import random
 
-# CORRECT
 def check_word(secret, guess):
   """
   Checks a word that is inputed as a guess and generates the clue.
@@ -10,34 +9,38 @@ def check_word(secret, guess):
 
   Guess is a string representation of the user's guess.
 
-  Returns a list of length five 3containing strings "Green", "Yellow"
+  Returns a list of length five 3cnotaining strings "Green", "Yellow"
   or "Grey" where the color corrisponds with the associated index of
   guess.
   """
-  if len(guess) != 5:
-    return -1
-  
-  if not (guess in words.words):
-    return -2
-  
-  result = []
+  result = [ "grey", "grey", "grey", "grey", "grey" ]
   secret = list(secret)
   guess  = list(guess)
 
-  for secret_letter, guess_letter in zip(secret, guess):
-    if secret_letter == guess_letter:
-      result.append("green")
-      secret[secret.index(guess_letter)] = "0"
-    elif guess_letter in secret:
-      result.append("yellow")
-      secret[secret.index(guess_letter)] = "0"
-    else:
-      result.append("grey")
+  # quick check to see if the guess is correct. This is done
+  # because it is easy to check and there is no reason to go through
+  # all the below steps if they are equal
+  if secret == guess:
+    return [ "green", "green", "green", "green", "green" ]
+
+  # Get greens first
+  for i in range(len(guess)):
+    if secret[i] == guess[i]:
+      result[i] = "green"
+      # Mark as used (to avoid double letter problems)
+      secret[secret.index(guess[i])] = "0"
+      guess[i] = "-" # Mark as used
+
+  # Now get yellows
+  for i in range(len(guess)):
+    if guess[i] in secret:
+      result[i] = "yellow"
+      secret[secret.index(guess[i])] = "0" # Mark as used
+      guess[i] = "-" # Mark as used
       
   return result
 
 
-# CORRECT
 def known_word(clues):
   """
   Outputs the known position of each letter. For example, __ING where
@@ -49,17 +52,19 @@ def known_word(clues):
   
   Returns the known position of each letter.
   """
+  # Default no letters known
   letters = list("_____")
 
+  # If there is no clues yet then return the default of no known letters
   if len(clues) == 0:
-    return "".join(letters)
-  
+    return "_____"
+
   for word, colors in clues:
-    for color in colors:
-      if color == "green":
-        letters[colors.index(color)] = word[colors.index(color)]
-        colors[colors.index(color)] = "0"
+    for i in range(len(colors)):
+      if colors[i] == "green":
+        letters[i] = word[i]
         
+  # list => string
   return "".join(letters)
   
 
@@ -74,15 +79,15 @@ def no_letters(clues):
   to the guesser previously. Returns a string of letters we know are
   not in the word, in alphabetical order.
   """
-  letters_not_in_list = []
+  # Use a set to avoid duplicates
+  letters_not_in_word = set()
 
   for word, colors in clues:
-    for color in colors:
-      if color == "grey":
-        letters_not_in_list.append(word.index(color))
-        word[word.index(color)] = "0"
+    for i in range(len(colors)):
+      if colors[i] == "grey" and word[i] not in word[i+1:]:
+        letters_not_in_word.add(word[i])
 
-  return string(set(letters_not_in_list.sort()))
+  return "".join(sorted(letters_not_in_word))
 
 
 def yes_letters(clues):
@@ -94,17 +99,14 @@ def yes_letters(clues):
   Returns a string of letters that are in the word, in alphabetical
   order.
   """
-  letters_in_list = []
+  letters_in_word = set()
 
   for word, colors in clues:
-    for color in colors:
-      if color == "green":
-        letters_not_in_list.append(letters_in_list[word.index(color)])
-        word[word.index(color)]
-        
+    for i in range(len(colors)):
+      if colors[i] == "green" or colors[i] == "yellow":
+        letters_in_word.add(word[i])
 
-  return string(set(letters_in_list.sort()))
-
+  return "".join(sorted(letters_in_word))
 
 def game(secret):
   """
@@ -121,25 +123,6 @@ def game(secret):
   
   while result != [ "green", "green", "green", "green", "green" ]:
     print("Known Word: " + known_word(clues))
-    if result == -2:
-      clues.append((guess, result))
-      print(result)
-      guess = input("Please insert a valid input!\n")
-    elif result == -1:
-      clues.append((guess, result))
-      print(result)
-      guess = input("Please make sure your word is 5 letters long!\n")
-    else:
-      clues.append((guess, result))
-      print(result)
-      guess = input("Incorrect! Enter another guess:\n")
-      
-def main():
-  """
-  Main function
-  """
-  secret = words.words[random.randrange(len(words.words))]
-  return game(secret)
-  
-if __name__ == "__main__":
-  main()
+    clues.append((guess, result))
+    print(result)
+    guess = input("Incorrect! Enter another guess:\n")
