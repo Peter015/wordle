@@ -1,5 +1,6 @@
 import words
 import random
+import display_utility as du
 
 def check_word(secret, guess):
   """
@@ -13,15 +14,21 @@ def check_word(secret, guess):
   or "Grey" where the color corrisponds with the associated index of
   guess.
   """
-  result = [ "grey", "grey", "grey", "grey", "grey" ]
-  secret = list(secret)
-  guess  = list(guess)
 
+  
   # quick check to see if the guess is correct. This is done
   # because it is easy to check and there is no reason to go through
   # all the below steps if they are equal
   if secret == guess:
     return [ "green", "green", "green", "green", "green" ]
+
+  # Check that guess is in the dictionary
+  if guess not in words.words:
+    return -1
+
+  result = [ "grey", "grey", "grey", "grey", "grey" ]
+  secret = list(secret)
+  guess  = list(guess)
 
   # Get greens first
   for i in range(len(guess)):
@@ -62,7 +69,7 @@ def known_word(clues):
   for word, colors in clues:
     for i in range(len(colors)):
       if colors[i] == "green":
-        letters[i] = word[i]
+        letters[i] = word[i].upper()
         
   # list => string
   return "".join(letters)
@@ -108,21 +115,57 @@ def yes_letters(clues):
 
   return "".join(sorted(letters_in_word))
 
+def print_all_guess(clues):
+  """
+  Prints all the letters in the clues with the correct color.
+
+  Accepts a clues list as input. Returns None.
+  """
+  for word, clue in clues:
+    for i in range(len(word)):
+      if clue[i] == "green":
+        du.green(word[i])
+      elif clue[i] == "yellow":
+        du.yellow(word[i])
+      else:
+        du.grey(word[i])
+    print() # New Line
+
 def game(secret):
   """
-  Implements the game. Takes a string that is the secret word. returns
-  an int for error handling purposes
+  Implements the game. Takes a string that is the secret word.
   """
   clues = []
-
-  print("Known Word: _____")
+  print_stuff = True
   
-  guess = input("Enter a guess:\n")
+  for i in range(6):
+    if print_stuff:
+      print("Known:", known_word(clues))
+      print("Green/Yellow Letters:", yes_letters(clues))
+      print("Grey Letters:", no_letters(clues))
+    
+    print_stuff = True
+    guess = input("> ")
+    current_clue = check_word(secret, guess)
+      
+    if current_clue == -1:
+      print("Not a word. Try again.")
+      i += 1 # Add one so that a guess is not lost due to not a word
+      print_stuff = False
+      continue
+    elif current_clue == [ "green", "green", "green", "green", "green" ]:
+      clues.append((guess, current_clue))
+      break
+    else:
+      clues.append((guess, current_clue))
 
-  result = check_word(secret, guess)
-  
-  while result != [ "green", "green", "green", "green", "green" ]:
-    print("Known Word: " + known_word(clues))
-    clues.append((guess, result))
-    print(result)
-    guess = input("Incorrect! Enter another guess:\n")
+    print_all_guess(clues)
+
+  print("Answer", secret.upper())
+
+def main():
+  secret = random.choice(words.words)
+  game(secret)
+
+if __name__ == "__main__":
+  main()
