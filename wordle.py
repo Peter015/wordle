@@ -15,6 +15,9 @@ def check_word(secret, guess):
   guess.
   """
 
+  secret = secret.lower()
+  guess = guess.lower()
+
   
   # quick check to see if the guess is correct. This is done
   # because it is easy to check and there is no reason to go through
@@ -122,6 +125,7 @@ def print_all_guess(clues):
   Accepts a clues list as input. Returns None.
   """
   for word, clue in clues:
+    word = word.upper()
     for i in range(len(word)):
       if clue[i] == "green":
         du.green(word[i])
@@ -137,12 +141,13 @@ def game(secret):
   """
   clues = []
   print_stuff = True
+  i = 0
   
-  for i in range(6):
+  while i < 6:
     if print_stuff:
       print("Known:", known_word(clues))
-      print("Green/Yellow Letters:", yes_letters(clues))
-      print("Grey Letters:", no_letters(clues))
+      print("Green/Yellow Letters:", yes_letters(clues).upper())
+      print("Grey Letters:", no_letters(clues).upper())
     
     print_stuff = True
     guess = input("> ")
@@ -150,18 +155,18 @@ def game(secret):
       
     if current_clue == -1:
       print("Not a word. Try again.")
-      i += 1 # Add one so that a guess is not lost due to not a word
       print_stuff = False
       continue
     elif current_clue == [ "green", "green", "green", "green", "green" ]:
       clues.append((guess, current_clue))
       break
     else:
+      i += 1
       clues.append((guess, current_clue))
+      print_all_guess(clues)
 
-    print_all_guess(clues)
-
-  print("Answer", secret.upper())
+  print_all_guess(clues)
+  print("Answer:", secret.upper())
 
 def main():
   secret = random.choice(words.words)
