@@ -10,7 +10,7 @@ def check_word(secret, guess):
 
   Guess is a string representation of the user's guess.
 
-  Returns a list of length five 3cnotaining strings "Green", "Yellow"
+  Returns a list of length five containing strings "Green", "Yellow"
   or "Grey" where the color corrisponds with the associated index of
   guess.
   """
@@ -18,7 +18,6 @@ def check_word(secret, guess):
   secret = secret.lower()
   guess = guess.lower()
 
-  
   # quick check to see if the guess is correct. This is done
   # because it is easy to check and there is no reason to go through
   # all the below steps if they are equal
@@ -29,7 +28,9 @@ def check_word(secret, guess):
   if guess not in words.words:
     return -1
 
+  # Start with a list of all grey letters
   result = [ "grey", "grey", "grey", "grey", "grey" ]
+  # Easier to handle these in a list then a string
   secret = list(secret)
   guess  = list(guess)
 
@@ -49,7 +50,6 @@ def check_word(secret, guess):
       guess[i] = "-" # Mark as used
       
   return result
-
 
 def known_word(clues):
   """
@@ -90,13 +90,19 @@ def no_letters(clues):
   not in the word, in alphabetical order.
   """
   # Use a set to avoid duplicates
-  letters_not_in_word = set()
+  letters = {}
+  letters_not_in_word = []
 
   for word, colors in clues:
     for i in range(len(colors)):
-      if colors[i] == "grey" and word[i] not in word[i+1:]:
-        letters_not_in_word.add(word[i])
+      if word[i] in letters:
+        continue
+      letters[word[i]] = colors[i]
 
+  for letter in letters.keys():
+    if letters[letter] == "grey":
+      letters_not_in_word.append(letter)
+      
   return "".join(sorted(letters_not_in_word))
 
 
@@ -154,7 +160,7 @@ def game(secret):
     current_clue = check_word(secret, guess)
       
     if current_clue == -1:
-      print("Not a word. Try again.")
+      print("Not a word. Try again")
       print_stuff = False
       continue
     elif current_clue == [ "green", "green", "green", "green", "green" ]:
