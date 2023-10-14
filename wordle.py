@@ -24,7 +24,7 @@ def check_word(secret, guess):
   if secret == guess:
     return [ "green", "green", "green", "green", "green" ]
 
-  # Check that guess is in the dictionary
+  # Check that guess is in the words list
   if guess not in words.words:
     return -1
 
@@ -162,7 +162,6 @@ def game(secret):
     if current_clue == -1:
       print("Not a word. Try again")
       print_stuff = False
-      continue
     elif current_clue == [ "green", "green", "green", "green", "green" ]:
       clues.append((guess, current_clue))
       print_all_guess(clues)
@@ -176,7 +175,7 @@ def game(secret):
   print("Answer:", secret.upper())
 
 def main():
-  print(secret)
+  secret = random.choice(words.words)
   game(secret)
 
 if __name__ == "__main__":
