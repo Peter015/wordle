@@ -27,7 +27,7 @@ def filter_word_list(words, clues):
       if generated_clue != clue:
         # DO NOT add to the possible_words set
         matches_previous_clues = False
-        break
+        break # breaks out of lower loop because no reason to keep checking if one fails
 
     if matches_previous_clues:
       possible_words.add(word.lower())
@@ -41,7 +41,7 @@ def easy_game(secret):
   return a value
   """
   clues = []
-  print_stuff = False
+  print_stuff = False # Don't print on first run
   i = 0
   possible_words = copy.deepcopy(wds.words)
   
@@ -66,16 +66,23 @@ def easy_game(secret):
     elif current_clue == [ "green", "green", "green", "green", "green" ]: # Check for correct answer
       clues.append((guess, current_clue))
       print_all_guess(clues)
-      # Need to print in this format for the autograder
-      print("1 words possible:")
-      print(secret)
-      print(f"Answer: {secret.upper()}")
       break
     else: # Is a valid word, but is not the secret word
       i += 1 # Increment iterator variable
       clues.append((guess, current_clue))
       print_all_guess(clues)
-      
+
+  # Need to print in this format for the autograder
+  possible_words = filter_word_list(possible_words, clues)
+  print(f"{len(possible_words)} words possible:")
+  if len(possible_words) > 5:
+    to_print = random.sample(possible_words, 5)
+    print(*to_print, sep="\n")
+  else:
+    print(*possible_words, sep="\n")
+
+  print(f"Answer: {secret.upper()}")
+  
 def main():
   """
   Main function

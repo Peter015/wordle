@@ -165,17 +165,18 @@ def game(secret):
       continue
     elif current_clue == [ "green", "green", "green", "green", "green" ]:
       clues.append((guess, current_clue))
+      print_all_guess(clues)
       break
     else:
       i += 1
       clues.append((guess, current_clue))
       print_all_guess(clues)
 
-  print_all_guess(clues)
+  # print_all_guess(clues)
   print("Answer:", secret.upper())
 
 def main():
-  secret = random.choice(words.words)
+  print(secret)
   game(secret)
 
 if __name__ == "__main__":
